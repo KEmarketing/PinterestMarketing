@@ -71,8 +71,11 @@ const chapter = (i) => d.chapters?.[i];
 
   <Faq data={d.faq} />
   <Contact data={d.contact} />
-  {/* The last screen invites people onto her email list. The button
-      renders only once a signup link exists in the CMS. */}
-  <Closing data={d.closing} signup={d.signup} />
+  {/* The last screen invites people onto her email list. It only
+      appears once a signup link exists in the CMS (and the switch is on);
+      until then the page ends on Contact. */}
+  {d.signup?.show !== false && String(d.signup?.url ?? '').trim() !== '' && (
+    <Closing data={d.closing} signup={d.signup} />
+  )}
 
 </Base>

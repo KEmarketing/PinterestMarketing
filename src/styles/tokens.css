@@ -5,6 +5,15 @@
    =============================================================== */
 
 :root {
+  /* The window's height as two numbers: the whole thing with a phone's
+     address bar tucked away (--vhl) and with it showing (--vhs). The
+     stylesheet never reads vh units directly, because some in-app
+     browsers (Facebook's, for one) resize the whole page every time
+     their bars slide in or out, and anything sized in vh re-flows under
+     your thumb. Base.astro measures both once and sets them in pixels;
+     these are the fallbacks until it runs. */
+  --vhl: 100vh;
+  --vhs: 100vh;
   /* --- Colour ------------------------------------------------ */
   /* Official hex values from Kandace's Canva brand board. */
   --navy: #455F76;          /* grounding colour, her request */
@@ -74,6 +83,9 @@
   /* --- Motion ------------------------------------------------ */
   --breeze-base: 14s;
   --ease-soft: cubic-bezier(0.4, 0.02, 0.2, 1);
+}
+@supports (height: 100lvh) {
+  :root { --vhl: 100lvh; --vhs: 100svh; }
 }
 
 /* ---------------------------------------------------------------

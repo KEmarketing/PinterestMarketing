@@ -569,12 +569,13 @@ content:
     label: Email list
     type: object
     description: 'Your email list has two buttons: the mint one at the top right of every screen (in the
-      menu on phones) and the one on the last navy screen. The switch shows or hides both.'
+      menu on phones) and the one on the last navy screen. Both, and the navy screen itself, stay hidden
+      until you paste your signup link in below. Then they appear on their own.'
     fields:
     - name: show
       label: Show the email list buttons
       type: boolean
-      description: Turn this off to hide both buttons until your email list is ready.
+      description: Once your signup link is in, turn this off to hide both buttons and the last navy screen again.
     - name: url
       label: Signup link
       type: string

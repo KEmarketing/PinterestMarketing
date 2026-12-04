@@ -118,13 +118,13 @@ The heading, the paragraphs, the button, the heading and line inside the box, an
 
 ### 13. Bottom of the page
 
-The heading, the paragraphs and the last line. Its button is the email list button, set up in **Email list**.
+The heading, the paragraphs and the last line. Its button is the email list button, set up in **Email list**. This whole screen stays hidden until your signup link is in.
 
 ### Email list
 
-- **Show the email list buttons** shows or hides both buttons (the one at the top of every screen and the one on the last screen).
 - **Signup link:** when your email platform is ready, paste your signup page link here. It has to be a page people can open, often called a share link, form link or landing page. Embed code won't work.
-- While the link is empty, the buttons scroll down to the last screen.
+- While the link is empty, both email list buttons and the last navy screen stay off your site, so nobody clicks a button that goes nowhere. They appear on their own once the link is saved.
+- **Show the email list buttons** hides both buttons and the last screen again later if you ever need to (an email platform change, say).
 - **Button text** for each button.
 
 ## Site settings

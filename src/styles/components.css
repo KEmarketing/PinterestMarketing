@@ -47,10 +47,10 @@ li::marker { color: var(--leaf); }
 .act {
   position: sticky;
   top: 0;
-  min-height: calc(100vh - var(--header-h, 0px));
-  /* the full window with the phone's address bar tucked away, so a
-     screen never comes up short and lets the one behind it show */
-  min-height: calc(100lvh - var(--header-h, 0px));
+  /* --vhl is the full window with the phone's address bar tucked away,
+     frozen to a pixel value in Base.astro so a screen never comes up
+     short and nothing re-sizes when the bars come and go */
+  min-height: calc(var(--vhl) - var(--header-h, 0px));
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -79,7 +79,7 @@ li::marker { color: var(--leaf); }
 .chapter {
   position: relative;
   z-index: 1;
-  min-height: 55svh;
+  min-height: calc(0.55 * var(--vhs));
   display: grid;
   place-content: center;
   justify-items: center;
@@ -242,7 +242,7 @@ details p { margin-top: 0; padding-bottom: var(--sp-3); }
 
 /* --- Portraits ------------------------------------------------ */
 .headshot {
-  max-width: min(240px, 26svh);
+  max-width: min(240px, calc(0.26 * var(--vhs)));
   margin-top: var(--sp-4);
   border-radius: var(--radius);
 }
@@ -1918,9 +1918,11 @@ summary::after { color: var(--navy); opacity: 0.65; }
    should not creep up over the one before it. Every act is pinned, so
    the room under it is scroll distance during which it simply stays
    put, whole, before anything starts to cover it. */
-.act:not(:last-child) { margin-bottom: 26svh; }
+/* last-of-type, not last-child: a section's helper script can sit after
+   it in the markup, and the last screen must end flush with the footer */
+.act:not(:last-of-type) { margin-bottom: calc(0.26 * var(--vhs)); }
 @media (prefers-reduced-motion: reduce) {
-  .act:not(:last-child) { margin-bottom: 0; }
+  .act:not(:last-of-type) { margin-bottom: 0; }
 }
 
 /* --- Hero -------------------------------------------------------------
@@ -2098,7 +2100,7 @@ summary::after { color: var(--navy); opacity: 0.65; }
    and the whole hero sits inside the first screen. */
 @media (min-width: 64rem) {
   .act--hero {
-    --avail: calc(100svh - var(--header-h, 98px));
+    --avail: calc(var(--vhs) - var(--header-h, 98px));
     /* Kandace asked for more of a border around the hero, with everything
        drawn in a little: twice the air top and bottom and at the sides. */
     --pad: calc(var(--avail) * 0.10);
@@ -2237,7 +2239,7 @@ p, li, dd, dt, blockquote, figcaption, h3, h4, .stat__note, .stat__label { text-
 /* On a shorter screen the padding gives way first, then the bio type eases
    down a little, so the whole screen still fits below the header. */
 @media (min-width: 64rem) and (max-height: 56rem) {
-  #about.act { padding-block: clamp(1.5rem, 5vh, var(--sp-6)); }
+  #about.act { padding-block: clamp(1.5rem, calc(0.05 * var(--vhl)), var(--sp-6)); }
 }
 @media (min-width: 64rem) and (max-height: 50rem) {
   #about .act__body p, #about .act__body .lede { font-size: 1.05rem; }
@@ -2288,7 +2290,7 @@ p, li, dd, dt, blockquote, figcaption, h3, h4, .stat__note, .stat__label { text-
 #book.act--closing .btn { font-size: 0.75rem; line-height: 1.2; padding: 0.85rem 1.6rem; min-height: 42px; }
 /* Plain wrapping here, so it breaks after "where to" the way hers does. */
 #book.act--closing .closing__signoff { margin-top: 2.3rem; line-height: 2; max-width: 34em; text-wrap: wrap; }
-@media (min-width: 64rem) { #book.act--closing .act__inner { margin-top: 4vh; } }
+@media (min-width: 64rem) { #book.act--closing .act__inner { margin-top: calc(0.04 * var(--vhl)); } }
 
 /* The note under the stats runs the full width of the stats grid, as in
    her mockup, rather than stopping at a reading measure. */
@@ -2470,7 +2472,7 @@ p, li, dd, dt, blockquote, figcaption, h3, h4, .stat__note, .stat__label { text-
   #who-its-for .act__inner {
     /* 0.85: Kandace asked for this screen a bit smaller on desktop, all of
        it together, so her layout is drawn at 85% of the size it was */
-    --u: calc(0.85 * min(1cqw, calc((100svh - var(--header-h, 98px) - 2 * var(--sp-6)) / 38)));
+    --u: calc(0.85 * min(1cqw, calc((var(--vhs) - var(--header-h, 98px) - 2 * var(--sp-6)) / 38)));
     display: grid;
     grid-template-columns: calc(27.09 * var(--u)) calc(33.29 * var(--u));
     column-gap: calc(2.36 * var(--u));
@@ -2629,7 +2631,7 @@ p, li, dd, dt, blockquote, figcaption, h3, h4, .stat__note, .stat__label { text-
 @media (min-width: 64rem) {
   #pinterest-stats {
     container-type: inline-size;
-    --su: min(1cqw, calc((100svh - var(--header-h, 98px)) / 63.64));
+    --su: min(1cqw, calc((var(--vhs) - var(--header-h, 98px)) / 63.64));
     padding-block: 0;
     justify-content: center;
   }

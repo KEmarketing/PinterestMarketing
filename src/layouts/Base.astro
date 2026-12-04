@@ -31,15 +31,15 @@ const prices = (page?.packages?.items ?? []).map((p) => Number(String(p.price).r
 const priceRange = prices.length ? `$${Math.min(...prices)} to $${Math.max(...prices)}` : undefined;
 const aboutLead = String(page?.about?.body ?? '').split(/\n\s*\n/)[0]?.trim();
 
-/* The email list. One switch in the CMS shows or hides both buttons
-   (this one and the one on the last screen). With the switch on and no
-   link pasted in yet, this button scrolls to the email list screen at
-   the bottom of the page; once there is a link it opens that instead. */
+/* The email list. Until a signup link is pasted into the CMS there is
+   nowhere for it to go, so this button and the whole email list screen
+   at the bottom stay off the page. Once there is a link they appear, and
+   the switch in the CMS can hide them again. */
 const signup = page?.signup ?? {};
-const signupOn = signup.show !== false;
 const signupUrl = String(signup.url ?? '').trim();
-const signupHref = signupUrl || '#book';
-const signupAttrs = signupUrl ? { target: '_blank', rel: 'noopener' } : {};
+const signupOn = signup.show !== false && signupUrl !== '';
+const signupHref = signupUrl;
+const signupAttrs = { target: '_blank', rel: 'noopener' };
 const signupHeaderLabel = String(signup.headerLabel ?? '').trim() || 'Join my email list';
 
 /* ---------------------------------------------------------------
@@ -297,7 +297,16 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
            the window has (bars hidden, which is how it is while you scroll
            down): each screen always fills the whole window, and nothing
            moves when the bars come and go. On a computer the two heights
-           are the same. */
+           are the same.
+
+           The in-app browsers (Facebook's, Instagram's) are different
+           again: they resize the whole page every time their bars slide,
+           so to the page the "largest height" itself keeps changing, and
+           the stylesheet's vh units re-flow with it. So both heights are
+           measured once and handed to the stylesheet as plain pixels
+           (--vhl, --vhs), and on a touch screen they only ever grow, one
+           time, when the bars first tuck away; the scroll position is
+           nudged in the same breath so nothing on screen moves. */
         var probe = document.createElement('div');
         probe.setAttribute('aria-hidden', 'true');
         probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none;';
@@ -306,11 +315,18 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
           var h = probe.getBoundingClientRect().height;
           return h > 0 ? Math.max(h, window.innerHeight) : window.innerHeight;
         }
+        var root = document.documentElement;
+        var screenL = screenHeight(), screenS = window.innerHeight;
+        function publish() {
+          root.style.setProperty('--vhl', screenL + 'px');
+          root.style.setProperty('--vhs', screenS + 'px');
+        }
+        publish();
 
         function fit() {
           var hh = header ? header.offsetHeight : 0;
-          document.documentElement.style.setProperty('--header-h', hh + 'px');
-          var avail = screenHeight() - hh;
+          root.style.setProperty('--header-h', hh + 'px');
+          var avail = screenL - hh;
           for (var i = 0; i < acts.length; i++) {
             var a = acts[i];
             a.style.top = '';
@@ -338,18 +354,47 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
           document.addEventListener('toggle', fit, true);
         }
 
-        /* Re-measure only when the size that matters changes: the width
-           (a phone turned sideways, a desktop window resized) or the
-           largest height. The bars sliding in and out change neither,
-           so scrolling never triggers a re-pin. */
-        var lastW = window.innerWidth, lastH = screenHeight(), t;
+        /* The element the eye is on: the next screen sliding up, or the
+           footer once the last screen is holding. Keeping it where it is
+           on screen across a re-measure is what makes the change invisible. */
+        function anchor() {
+          var hh = header ? header.offsetHeight : 0;
+          for (var i = 0; i < acts.length; i++) {
+            if (acts[i].getBoundingClientRect().top > hh + 2) return acts[i];
+          }
+          return document.querySelector('.site-footer');
+        }
+        function remeasure(l, s) {
+          var el = anchor(), was = el ? el.getBoundingClientRect().top : 0;
+          screenL = l; screenS = s;
+          publish();
+          fit();
+          if (el) {
+            var moved = el.getBoundingClientRect().top - was;
+            if (Math.abs(moved) > 0.5) {
+              /* a plain scrollBy would glide, because the page scrolls
+                 smoothly; this one has to be instant to be invisible */
+              var sb = root.style.scrollBehavior;
+              root.style.scrollBehavior = 'auto';
+              window.scrollBy({ top: moved, left: 0, behavior: 'instant' });
+              root.style.scrollBehavior = sb;
+            }
+          }
+        }
+
+        /* Re-measure when the width changes (a phone turned sideways, a
+           window resized) or, on a computer, when the height does. On a
+           touch screen a height change is the bars sliding, so only a
+           first-time growth counts, and shrinking back is ignored. */
+        var touch = window.matchMedia('(pointer: coarse)').matches;
+        var lastW = window.innerWidth, t;
         window.addEventListener('resize', function () {
           clearTimeout(t);
           t = setTimeout(function () {
-            var w = window.innerWidth, h = screenHeight();
-            if (w === lastW && Math.abs(h - lastH) < 2) return;
-            lastW = w; lastH = h;
-            fit();
+            var w = window.innerWidth, l = screenHeight(), s = window.innerHeight;
+            if (w !== lastW) { lastW = w; remeasure(l, s); return; }
+            if (touch) { if (l > screenL + 1) remeasure(l, screenS); return; }
+            if (Math.abs(l - screenL) >= 2 || Math.abs(s - screenS) >= 2) remeasure(l, s);
           }, 150);
         });
         if (reduce.addEventListener) reduce.addEventListener('change', fit);
